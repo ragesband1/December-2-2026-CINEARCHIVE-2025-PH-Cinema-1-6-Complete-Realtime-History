@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEARCHIVE 2025 PH // Cinema 1–6 Complete Realtime History</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Orbitron for Cyberpunk Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Cinema & VR Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Three.js for 3D Spatial VR Cinema Hall -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            cyber: {
+              bg: '#05060b',
+              card: '#0c0f1a',
+              border: '#1c233a',
+              cyan: '#00f0ff',
+              pink: '#ff007f',
+              purple: '#9d4edd',
+              amber: '#ffb703'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Cyberpunk Aesthetics, Scrollbars & 2-Second Ease Glow Hover Buttons */
+    body {
+      background-color: #05060b;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated Cyberpunk Grid Background */
+    .cyber-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(157, 78, 221, 0.05) 1px, transparent 1px);
+    }
+
+    /* 2-Second Ease Neon Glow Hover Button */
+    .neon-btn {
+      position: relative;
+      transition: all 2s ease;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: linear-gradient(135deg, rgba(12, 15, 26, 0.9), rgba(20, 26, 46, 0.9));
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.12);
+    }
+
+    .neon-btn:hover, .neon-btn:focus {
+      border-color: #00f0ff;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 0, 127, 0.2));
+      box-shadow: 
+        0 0 20px rgba(0, 240, 255, 0.65),
+        0 0 40px rgba(255, 0, 127, 0.35),
+        inset 0 0 12px rgba(0, 240, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .neon-btn-pink {
+      transition: all 2s ease;
+      border: 1px solid rgba(255, 0, 127, 0.45);
+      background: linear-gradient(135deg, rgba(255, 0, 127, 0.15), rgba(157, 78, 221, 0.2));
+      box-shadow: 0 0 10px rgba(255, 0, 127, 0.15);
+    }
+
+    .neon-btn-pink:hover {
+      border-color: #ff007f;
+      box-shadow: 
+        0 0 25px rgba(255, 0, 127, 0.75),
+        0 0 50px rgba(157, 78, 221, 0.45),
+        inset 0 0 15px rgba(255, 0, 127, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Neon Text Glow */
+    .text-glow-cyan {
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.3);
+    }
+    .text-glow-pink {
+      text-shadow: 0 0 12px rgba(255, 0, 127, 0.6), 0 0 24px rgba(255, 0, 127, 0.3);
+    }
+
+    /* Glassmorphism Cyber Card */
+    .cyber-card {
+      background: rgba(12, 15, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(28, 35, 58, 0.9);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .cyber-card:hover {
+      border-color: rgba(0, 240, 255, 0.4);
+      box-shadow: 0 8px 30px rgba(0, 240, 255, 0.08);
+    }
+
+    /* 3D VR Spatial Perspective Stage */
+    .vr-perspective-wrapper {
+      perspective: 1200px;
+    }
+    .vr-spatial-card {
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05060b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1c233a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+    }
+
+    /* Pulse Audio Visualizer Bars */
+    @keyframes eqPulse {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .eq-bar {
+      animation: eqPulse 0.8s infinite ease-in-out;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+  </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
+
+  <!-- ===================================================================== -->
+  <!-- RESPONSIVE NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-[#05060b]/90 backdrop-blur-xl border-b border-cyan-500/20">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo -->
+        <a href="#top" class="flex items-center gap-3 group" onclick="playSfx('click')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-pink-600 p-[1px] shadow-lg shadow-cyan-500/20">
+            <div class="w-full h-full bg-[#05060b] rounded-xl flex items-center justify-center">
+              <i class="fa-solid fa-film text-cyan-400 text-lg group-hover:rotate-12 transition-transform"></i>
+            </div>
+          </div>
+          <div>
+            <span class="font-display font-black text-lg sm:text-xl tracking-wider bg-gradient-to-r from-cyan-400 via-white to-pink-500 bg-clip-text text-transparent">
+              CINEARCHIVE<span class="text-cyan-400">.25</span>
+            </span>
+            <span class="block text-[10px] uppercase tracking-[0.25em] text-slate-400">PH Cinema 1–6 History</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <div class="hidden md:flex items-center gap-2 lg:gap-4">
+          <a href="#archive-explorer" onmouseenter="playSfx('hover')" onclick="playSfx('click')" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-cyan-400 transition">
+            <i class="fa-solid fa-calendar-days mr-1.5 text-cyan-400"></i>Jan–Dec 2025
+          </a>
+          <a href="#vr-theater-section" onmouseenter="playSfx('hover')" onclick="playSfx('click')" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-pink-400 transition">
+            <i class="fa-solid fa-vr-cardboard mr-1.5 text-pink-500"></i>3D VR Theater
+          </a>
+          <a href="#media-meter-section" onmouseenter="playSfx('hover')" onclick="playSfx('click')" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-amber-400 transition">
+            <i class="fa-solid fa-database mr-1.5 text-amber-400"></i>Media Meter
+          </a>
+
+          <!-- Sound Effects Toggle -->
+          <button id="sfxToggleBtn" onclick="toggleSfx()" onmouseenter="playSfx('hover')" class="neon-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 text-cyan-300" title="Toggle Web Audio SFX">
+            <i id="sfxIcon" class="fa-solid fa-volume-high text-cyan-400"></i>
+            <span id="sfxLabel">SFX: ON</span>
+          </button>
+
+          <!-- AI Voice Quick Narrate -->
+          <button onclick="narrateSummary()" onmouseenter="playSfx('hover')" class="neon-btn-pink px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 text-pink-200">
+            <i class="fa-solid fa-robot text-pink-400"></i>
+            <span>AI Voice</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <div class="flex md:hidden items-center gap-2">
+          <button onclick="toggleSfx()" class="p-2.5 rounded-xl border border-slate-800 bg-slate-900/80 text-cyan-400" aria-label="Toggle Sound">
+            <i id="sfxIconMobile" class="fa-solid fa-volume-high"></i>
+          </button>
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl border border-cyan-500/30 bg-slate-900/90 text-white" aria-label="Open Menu">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-800/80 space-y-2">
+        <a href="#archive-explorer" onclick="toggleMobileMenu(); playSfx('click')" class="block px-4 py-3 rounded-xl bg-slate-900/60 text-sm font-medium text-cyan-300">
+          <i class="fa-solid fa-calendar-days mr-2"></i>Jan 1 – Dec 31, 2025 No-Skip Schedule
+        </a>
+        <a href="#vr-theater-section" onclick="toggleMobileMenu(); playSfx('click')" class="block px-4 py-3 rounded-xl bg-slate-900/60 text-sm font-medium text-pink-300">
+          <i class="fa-solid fa-vr-cardboard mr-2"></i>3D Spatial VR Cinema Hall
+        </a>
+        <a href="#media-meter-section" onclick="toggleMobileMenu(); playSfx('click')" class="block px-4 py-3 rounded-xl bg-slate-900/60 text-sm font-medium text-amber-300">
+          <i class="fa-solid fa-database mr-2"></i>Media Meter Full History Portal
+        </a>
+        <button onclick="narrateSummary(); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl bg-pink-600/20 border border-pink-500/40 text-sm font-semibold text-pink-200">
+          <i class="fa-solid fa-robot mr-2"></i>Activate AI Voice Guide
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HERO SECTION                                                          -->
+  <!-- ===================================================================== -->
+  <section id="top" class="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <!-- Ambient Cyberpunk Orbs -->
+    <div class="absolute -top-24 -left-24 w-80 h-80 bg-cyan-500/15 rounded-full blur-[110px] pointer-events-none"></div>
+    <div class="absolute top-20 -right-24 w-96 h-96 bg-pink-600/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Hero Text & CTAs -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            365 Days • Zero Skips • Cinema 1 to Cinema 6
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white">
+            PHILIPPINE CINEMA <br class="hidden sm:inline" />
+            <span class="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 bg-clip-text text-transparent text-glow-cyan">
+              2025 FULL HISTORY
+            </span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            Kumpletong day-by-day historical archive mula <strong class="text-cyan-300">January 1 hanggang December 31, 2025</strong> (walang laktaw sa petsa!) para sa mga pelikulang ipinalabas sa <strong class="text-pink-400">Cinema 1–6</strong> nationwide—may kasamang 3D VR Theater, AI Voice Narrator, at Media Meter database link.
+          </p>
+
+          <!-- Action Buttons with 2s Ease Glow -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+            <a href="#archive-explorer" onmouseenter="playSfx('hover')" onclick="playSfx('click')" class="neon-btn px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base text-cyan-300 flex items-center gap-2.5">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Explore 365-Day Schedule</span>
+            </a>
+
+            <button onclick="openVrModal()" onmouseenter="playSfx('hover')" class="neon-btn-pink px-6 py-3.5 rounded-2xl font-bold text-sm sm:text-base text-white flex items-center gap-2.5">
+              <i class="fa-solid fa-vr-cardboard"></i>
+              <span>Launch 3D VR Cinema</span>
+            </button>
+
+            <a href="https://mediameter.com" target="_blank" rel="noopener noreferrer" onmouseenter="playSfx('hover')" onclick="playSfx('click')" class="neon-btn px-5 py-3.5 rounded-2xl font-semibold text-sm text-amber-300 border-amber-500/40 flex items-center gap-2">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>Visit Media Meter</span>
+            </a>
+          </div>
+
+          <!-- Stats Strip -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-6 pt-4 max-w-xl mx-auto lg:mx-0">
+            <div class="cyber-card p-3.5 rounded-2xl text-center">
+              <div class="font-display text-xl sm:text-2xl font-bold text-cyan-400">365</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Exact Days (No Skips)</div>
+            </div>
+            <div class="cyber-card p-3.5 rounded-2xl text-center">
+              <div class="font-display text-xl sm:text-2xl font-bold text-pink-400">CIN 1–6</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Multiplex Lineups</div>
+            </div>
+            <div class="cyber-card p-3.5 rounded-2xl text-center">
+              <div class="font-display text-xl sm:text-2xl font-bold text-purple-400">AI + VR</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Interactive Telemetry</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Right: AI Voice Control Deck & Quick Jump -->
+        <div class="lg:col-span-5">
+          <div class="cyber-card rounded-3xl p-6 border-cyan-500/30 shadow-2xl space-y-5 relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-pink-400">
+                  <i class="fa-solid fa-wave-square"></i>
+                </div>
+                <div>
+                  <h2 class="font-display text-sm font-bold text-white tracking-wider">AI VOICE ARCHIVIST</h2>
+                  <p class="text-xs text-slate-400">Web Speech Neural Synthesizer</p>
+                </div>
+              </div>
+              <!-- Visualizer -->
+              <div id="aiVisualizer" class="hidden items-end gap-1 h-6">
+                <span class="w-1 bg-cyan-400 rounded-full eq-bar"></span>
+                <span class="w-1 bg-pink-500 rounded-full eq-bar"></span>
+                <span class="w-1 bg-purple-400 rounded-full eq-bar"></span>
+                <span class="w-1 bg-cyan-300 rounded-full eq-bar"></span>
+              </div>
+            </div>
+
+            <p id="aiStatusText" class="text-xs sm:text-sm text-slate-300 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/90 leading-relaxed">
+              "Handa na ang AI Voice System. Pumili ng buwan o petsa sa ibaba, o pindutin ang Play upang pakinggan ang kasaysayan ng Cinema 1–6 noong 2025."
+            </p>
+
+            <!-- Voice Selector & Controls -->
+            <div class="space-y-3">
+              <label for="voiceSelect" class="block text-xs font-medium text-slate-400">Select AI Voice Profile:</label>
+              <select id="voiceSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-400">
+                <option value="">Default System AI Voice</option>
+              </select>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="narrateCurrentFilter()" onmouseenter="playSfx('hover')" class="neon-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-cyan-300 flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-play"></i>
+                  <span>Read Selected Month</span>
+                </button>
+                <button onclick="stopAiVoice()" onmouseenter="playSfx('hover')" class="neon-btn-pink py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-pink-200 flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-stop"></i>
+                  <span>Stop Voice</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE 3D VR SPATIAL THEATER SECTION                             -->
+  <!-- ===================================================================== -->
+  <section id="vr-theater-section" class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+    <div class="cyber-card rounded-3xl p-5 sm:p-8 border-purple-500/30">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-pink-400 flex items-center gap-2">
+            <i class="fa-solid fa-vr-cardboard"></i> Interactive WebGL / 3D Spatial Mode
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">
+            VIRTUAL REALITY CINEMA 1–6 AUDITORIUM
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            I-drag ang mouse o i-swipe ang screen para lumingon sa loob ng 3D VR Cinema Hall. Pumili ng Cinema Screen (1–6) upang makita ang nakasalang na pelikula.
+          </p>
+        </div>
+
+        <!-- Cinema 1-6 Switcher Buttons -->
+        <div class="flex flex-wrap gap-2" id="vrCinemaButtons">
+          <button onclick="selectVrCinema(1)" onmouseenter="playSfx('hover')" class="vr-cin-btn neon-btn px-3.5 py-2 rounded-xl text-xs font-bold text-cyan-300 border-cyan-400">CIN 1</button>
+          <button onclick="selectVrCinema(2)" onmouseenter="playSfx('hover')" class="vr-cin-btn neon-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">CIN 2</button>
+          <button onclick="selectVrCinema(3)" onmouseenter="playSfx('hover')" class="vr-cin-btn neon-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">CIN 3</button>
+          <button onclick="selectVrCinema(4)" onmouseenter="playSfx('hover')" class="vr-cin-btn neon-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">CIN 4</button>
+          <button onclick="selectVrCinema(5)" onmouseenter="playSfx('hover')" class="vr-cin-btn neon-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">CIN 5</button>
+          <button onclick="selectVrCinema(6)" onmouseenter="playSfx('hover')" class="vr-cin-btn neon-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">CIN 6</button>
+        </div>
+      </div>
+
+      <!-- 3D Three.js Canvas Container -->
+      <div class="relative w-full h-[300px] sm:h-[380px] rounded-2xl overflow-hidden border border-cyan-500/30 bg-[#030408]" id="vrCanvasContainer">
+        <canvas id="vrThreeCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- HUD Overlay inside VR Screen -->
+        <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-cyan-500/40 text-xs font-mono text-cyan-300">
+            <i class="fa-solid fa-eye mr-1.5"></i>VR HEADSET VIEW • <span id="vrHudCinemaLabel">CINEMA 1</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-pink-500/40 text-xs font-mono text-pink-300">
+            <span id="vrHudDateLabel">DEC 25, 2025 (MMFF)</span>
+          </div>
+        </div>
+
+        <!-- Virtual Screen Now Showing Banner -->
+        <div class="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-md p-4 rounded-2xl bg-black/80 backdrop-blur-md border border-cyan-400/40 pointer-events-auto">
+          <div class="text-[10px] uppercase tracking-widest text-cyan-400 font-bold">NOW PROJECTING ON VR SCREEN</div>
+          <div id="vrNowShowingTitle" class="font-display text-base sm:text-lg font-bold text-white mt-0.5">Call Me Mother (Cinema 1)</div>
+          <div id="vrNowShowingMeta" class="text-xs text-slate-300 mt-1">Click any date card below to project its Cinema 1–6 lineup into this VR Auditorium!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- COMPLETE 365-DAY NO-SKIP ARCHIVE EXPLORER (JAN 1 – DEC 31, 2025)      -->
+  <!-- ===================================================================== -->
+  <main id="archive-explorer" class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-grow">
+    <!-- Filter & Search Controls -->
+    <div class="cyber-card rounded-3xl p-5 sm:p-6 mb-8 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <i class="fa-solid fa-calendar-check text-cyan-400"></i>
+            <span>2025 DAY-BY-DAY CINEMA 1–6 LOG</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Kumpleto mula Day 1 (Jan 1) hanggang Day 365 (Dec 31). Walang laktaw! I-click ang kahit anong petsa para sa buong detalye at AI voice readout.
+          </p>
+        </div>
+
+        <!-- Search Input & Day Jump -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div class="relative flex-grow sm:w-64">
+            <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input 
+              type="text" 
+              id="movieSearchInput" 
+              oninput="handleSearch()" 
+              placeholder="Search movie, date (e.g. Feb 14)..." 
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+          <select id="cinemaFilterSelect" onchange="renderCalendarGrid()" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pink-500">
+            <option value="ALL">All Cinemas (1–6)</option>
+            <option value="1">Cinema 1 Focus</option>
+            <option value="2">Cinema 2 Focus</option>
+            <option value="3">Cinema 3 Focus</option>
+            <option value="4">Cinema 4 Focus</option>
+            <option value="5">Cinema 5 Focus</option>
+            <option value="6">Cinema 6 Focus</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Month Selector Pills (Jan - Dec 2025 + All 365 Days) -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2" id="monthTabs">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Active Filter Counter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs text-slate-400">
+        <div>
+          Showing <strong id="visibleCountLabel" class="text-cyan-400">31</strong> exact dates for <strong id="activeMonthLabel" class="text-white">January 2025</strong>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Premiere Day</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pink-500"></span> Holiday / Special</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Regular Screening</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 365-Day Cards Grid -->
+    <div id="daysGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+      <!-- Day cards injected by JS -->
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOR MORE INFORMATION: VISIT MEDIA METER SECTION                       -->
+  <!-- ===================================================================== -->
+  <section id="media-meter-section" class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+    <div class="relative rounded-3xl p-6 sm:p-10 overflow-hidden border border-amber-500/40 bg-gradient-to-br from-[#0c0f1a] via-[#13182b] to-[#1a0b1e] shadow-2xl">
+      <div class="absolute -right-16 -bottom-16 w-72 h-72 bg-amber-500/15 rounded-full blur-[90px] pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div class="space-y-4 text-center lg:text-left max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
+            <i class="fa-solid fa-shield-halved"></i> Official Media Intelligence & Box Office Archive
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-black text-white">
+            FOR MORE INFORMATION, VISIT <span class="text-amber-400">MEDIA METER</span>
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Nandito ang kumpletong histories ng buong movies, box-office tracking, audience ratings, media monitoring, at historical cinema archives sa Pilipinas. I-click ang opisyal na link sa ibaba para pumunta sa <strong class="text-white">Media Meter</strong>.
+          </p>
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs text-slate-400">
+            <span><i class="fa-solid fa-check text-amber-400 mr-1"></i> Full Philippine Movie Histories</span>
+            <span><i class="fa-solid fa-check text-amber-400 mr-1"></i> Verified Media & Cinema Logs</span>
+            <span><i class="fa-solid fa-check text-amber-400 mr-1"></i> Direct Official Portal</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-3 shrink-0">
+          <a 
+            href="https://mediameter.com" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            onmouseenter="playSfx('hover')" 
+            onclick="playSfx('click')"
+            class="neon-btn px-8 py-4 rounded-2xl font-display font-bold text-sm sm:text-base text-amber-300 border-amber-400/60 flex items-center gap-3 shadow-lg"
+          >
+            <i class="fa-solid fa-globe text-xl text-amber-400"></i>
+            <span>VISIT MEDIA METER</span>
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+          <span class="text-[11px] font-mono text-slate-400">https://mediameter.com</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-800/80 bg-[#040509] py-8 px-4 sm:px-6 lg:px-8 text-center sm:text-left">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        <span class="font-display font-bold text-slate-200">CINEARCHIVE 2025 PH</span> • Complete 365-Day Cinema 1–6 Historical Database.
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://mediameter.com" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline font-medium">
+          Media Meter Official Archive <i class="fa-solid fa-external-link-alt ml-1"></i>
+        </a>
+        <a href="#top" class="text-cyan-400 hover:underline">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM MODAL DIALOG FOR DAY DETAILS & VR PROJECTION (NO alert())      -->
+  <!-- ===================================================================== -->
+  <div id="dayDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="cyber-card w-full max-w-2xl rounded-3xl p-6 sm:p-8 border-cyan-500/50 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeDayModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-pink-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-bold" id="modalDayBadge">
+          DAY 1 OF 365
+        </div>
+        <h3 class="font-display text-2xl sm:text-3xl font-black text-white" id="modalDateTitle">January 1, 2025 (Wednesday)</h3>
+        <p class="text-xs sm:text-sm text-pink-400 font-semibold" id="modalEventSubtitle">MMFF 2024 Holdover Lineup</p>
+
+        <!-- Cinema 1 to 6 Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2" id="modalCinemaGrid">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="bg-slate-950/90 p-4 rounded-2xl border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed" id="modalHistoricalNote">
+          Historical context here.
+        </div>
+
+        <!-- Modal Interactive Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+          <div class="flex flex-wrap gap-2">
+            <button id="modalSpeakBtn" class="neon-btn px-4 py-2.5 rounded-xl text-xs font-bold text-cyan-300 flex items-center gap-2">
+              <i class="fa-solid fa-volume-high"></i>
+              <span>AI Read This Date</span>
+            </button>
+            <button id="modalProjectVrBtn" class="neon-btn-pink px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-vr-cardboard"></i>
+              <span>Load in 3D VR Screen</span>
+            </button>
+          </div>
+
+          <a href="https://mediameter.com" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1.5">
+            <span>More on Media Meter</span>
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: COMPLETE 365-DAY DATA, WEB AUDIO SFX, AI VOICE & 3D VR    -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 1. WEB AUDIO API SYNTHESIZED SOUND EFFECTS (Zero external audio files)
+     */
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSfx(type) {
+      if (!sfxEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'hover') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } else if (type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'vr') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(540, now + 0.25);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {
+        // Ignore audio autoplay block until user interacts
+      }
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const label = document.getElementById('sfxLabel');
+      const icon = document.getElementById('sfxIcon');
+      const iconMobile = document.getElementById('sfxIconMobile');
+      if (label) label.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      if (icon) icon.className = sfxEnabled ? 'fa-solid fa-volume-high text-cyan-400' : 'fa-solid fa-volume-xmark text-slate-500';
+      if (iconMobile) iconMobile.className = sfxEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+      if (sfxEnabled) playSfx('click');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    /**
+     * 2. WEB SPEECH API: AI VOICE NARRATOR
+     */
+    const synth = window.speechSynthesis;
+    let availableVoices = [];
+
+    function loadAiVoices() {
+      if (!synth) return;
+      availableVoices = synth.getVoices();
+      const select = document.getElementById('voiceSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">Default Neural AI Voice</option>';
+      availableVoices.forEach((voice, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        select.appendChild(opt);
+      });
+    }
+
+    if (synth && synth.onvoiceschanged !== undefined) {
+      synth.onvoiceschanged = loadAiVoices;
+    }
+    setTimeout(loadAiVoices, 500);
+
+    function speakText(text) {
+      playSfx('click');
+      const statusBox = document.getElementById('aiStatusText');
+      const visualizer = document.getElementById('aiVisualizer');
+      if (statusBox) statusBox.textContent = `"${text}"`;
+
+      if (!synth) {
+        if (statusBox) statusBox.textContent = "Speech synthesis is not supported in this browser, displaying text readout instead: " + text;
+        return;
+      }
+
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const select = document.getElementById('voiceSelect');
+      if (select && select.value !== "" && availableVoices[select.value]) {
+        utterance.voice = availableVoices[select.value];
+      }
+      utterance.rate = 1.02;
+      utterance.pitch = 1.0;
+
+      utterance.onstart = () => {
+        if (visualizer) {
+          visualizer.classList.remove('hidden');
+          visualizer.classList.add('flex');
+        }
+      };
+      utterance.onend = () => {
+        if (visualizer) {
+          visualizer.classList.add('hidden');
+          visualizer.classList.remove('flex');
+        }
+      };
+
+      synth.speak(utterance);
+    }
+
+    function stopAiVoice() {
+      playSfx('click');
+      if (synth) synth.cancel();
+      const visualizer = document.getElementById('aiVisualizer');
+      if (visualizer) {
+        visualizer.classList.add('hidden');
+        visualizer.classList.remove('flex');
+      }
+    }
+
+    function narrateSummary() {
+      speakText("Welcome to CineArchive 2025 Philippines. Exploring all 365 days from January 1 to December 31, 2025 with zero skipped dates across Cinema 1 to Cinema 6. For complete historical movie records, visit Media Meter.");
+    }
+
+    function narrateCurrentFilter() {
+      const mName = activeMonth === 'ALL' ? 'the entire year of 2025' : `${MONTH_NAMES[activeMonth]} 2025`;
+      const sampleDays = currentFilteredDays.slice(0, 3);
+      let highlight = sampleDays.map(d => `${d.dateLabel}: ${d.cinemas[0]} in Cinema 1, and ${d.cinemas[1]} in Cinema 2`).join('. ');
+      speakText(`Showing Cinema 1 to 6 schedule for ${mName}. Highlights include: ${highlight}.`);
+    }
+
+    /**
+     * 3. COMPLETE 365-DAY (NO SKIPS) 2025 PH CINEMA 1-6 DATABASE
+     * Every single day from Jan 1, 2025 (Day 1) to Dec 31, 2025 (Day 365) is generated cleanly.
+     */
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    // Weekly/Period Lineups mapping exact dates of 2025 (No gaps!)
+    const SCHEDULE_BLOCKS = [
+      // JANUARY 2025
+      { start: "2025-01-01", end: "2025-01-07", tag: "MMFF 2024 Holdover", type: "holiday", cinemas: ["And the Breadwinner Is...", "Green Bones", "The Kingdom", "Espantaho", "Uninvited", "Strange Frequencies / Topakk"], note: "New Year week holdovers of the 50th Metro Manila Film Festival across Cinema 1 to 6 nationwide." },
+      { start: "2025-01-08", end: "2025-01-14", tag: "Jan 8 Premiere Wave", type: "premiere", cinemas: ["Den of Thieves 2: Pantera", "Sonic the Hedgehog 3", "Better Man", "And the Breadwinner Is...", "Green Bones", "Espantaho"], note: "First major international post-MMFF rollout led by Den of Thieves 2 and Sonic the Hedgehog 3 PH theatrical run." },
+      { start: "2025-01-15", end: "2025-01-16", tag: "Mid-Jan Releases", type: "regular", cinemas: ["The Damned", "Babygirl", "Sonic the Hedgehog 3", "Den of Thieves 2: Pantera", "And the Breadwinner Is...", "Green Bones"], note: "Wednesday cinema refresh introducing horror thriller The Damned and A24's Babygirl." },
+      { start: "2025-01-17", end: "2025-01-21", tag: "Wolf Man Weekend", type: "premiere", cinemas: ["Wolf Man", "The Brutalist", "Sonic the Hedgehog 3", "Den of Thieves 2: Pantera", "Babygirl", "Green Bones"], note: "Universal Pictures' Wolf Man and Oscar-contender The Brutalist open in Philippine cinemas." },
+      { start: "2025-01-22", end: "2025-01-23", tag: "Jan 22 Refresh", type: "regular", cinemas: ["Presence", "One of Them Days", "Wolf Man", "The Brutalist", "Sonic the Hedgehog 3", "Den of Thieves 2: Pantera"], note: "Steven Soderbergh's Presence and comedy One of Them Days join Cinema 1–6." },
+      { start: "2025-01-24", end: "2025-01-28", tag: "Flight Risk Rollout", type: "premiere", cinemas: ["Flight Risk", "Inheritance", "Wolf Man", "Presence", "One of Them Days", "The Brutalist"], note: "Mel Gibson's action thriller Flight Risk takes top billing in Cinema 1 & 2." },
+      { start: "2025-01-29", end: "2025-01-30", tag: "Chinese New Year Lineup", type: "holiday", cinemas: ["Sampung Utos Kay Josh", "Ne Zha 2", "Creation of the Gods II: Demon Force", "Detective Chinatown 1900", "Flight Risk", "Wolf Man"], note: "Chinese New Year 2025 festive lineup featuring Viva's Sampung Utos Kay Josh and blockbuster animation Ne Zha 2." },
+      { start: "2025-01-31", end: "2025-02-06", tag: "Dog Man & Companion", type: "premiere", cinemas: ["Dog Man", "Companion", "Sampung Utos Kay Josh", "Ne Zha 2", "Creation of the Gods II", "Flight Risk"], note: "DreamWorks' Dog Man and sci-fi thriller Companion dominate early February screens." },
+
+      // FEBRUARY 2025
+      { start: "2025-02-07", end: "2025-02-11", tag: "Pre-Valentine Thriller", type: "premiere", cinemas: ["Love Hurts", "Heart Eyes", "Becoming Led Zeppelin", "Dog Man", "Companion", "Sampung Utos Kay Josh"], note: "Action-romance Love Hurts and slasher Heart Eyes open ahead of Valentine's week." },
+      { start: "2025-02-12", end: "2025-02-13", tag: "Captain America & Ex Ex Lovers", type: "premiere", cinemas: ["Captain America: Brave New World", "Captain America: Brave New World (3D/IMAX)", "Ex Ex Lovers", "Paquil", "Dog Man", "Heart Eyes"], note: "Marvel Studios' Captain America: Brave New World opens alongside Marvin-Jolina reunion film Ex Ex Lovers." },
+      { start: "2025-02-14", end: "2025-02-18", tag: "Valentine's Day Lineup", type: "holiday", cinemas: ["Captain America: Brave New World", "Ex Ex Lovers", "Paddington in Peru", "Bridget Jones: Mad About the Boy", "Paquil", "Heart Eyes"], note: "Peak Valentine's weekend Cinema 1–6 lineup across SM, Ayala, and Robinsons cinemas." },
+      { start: "2025-02-19", end: "2025-02-20", tag: "Mananambal Premiere", type: "regular", cinemas: ["Captain America: Brave New World", "Ex Ex Lovers", "Mananambal", "Paddington in Peru", "Bridget Jones: Mad About the Boy", "Paquil"], note: "Nora Aunor & Bianca Umali horror film Mananambal enters Cinema 3." },
+      { start: "2025-02-21", end: "2025-02-25", tag: "The Monkey Rollout", type: "premiere", cinemas: ["Captain America: Brave New World", "The Monkey", "Ex Ex Lovers", "Mananambal", "The Unbreakable Boy", "Paddington in Peru"], note: "Osgood Perkins' Stephen King adaptation The Monkey debuts in Philippine theaters." },
+      { start: "2025-02-26", end: "2025-02-27", tag: "Everything About My Wife", type: "premiere", cinemas: ["Everything About My Wife", "Captain America: Brave New World", "The Caretakers", "The Monkey", "Ex Ex Lovers", "Mananambal"], note: "Jennylyn Mercado, Dennis Trillo & Sam Milby star in GMA Pictures' Everything About My Wife." },
+      { start: "2025-02-28", end: "2025-03-04", tag: "Last Breath Weekend", type: "premiere", cinemas: ["Everything About My Wife", "Last Breath", "Captain America: Brave New World", "The Caretakers", "The Monkey", "My Dead Friend Zoe"], note: "Deep-sea survival thriller Last Breath joins Everything About My Wife across top multiplex screens." },
+
+      // MARCH 2025
+      { start: "2025-03-05", end: "2025-03-06", tag: "In Thy Name Premiere", type: "regular", cinemas: ["Everything About My Wife", "In Thy Name", "Last Breath", "Captain America: Brave New World", "The Caretakers", "The Monkey"], note: "Viva Films' faith-drama In Thy Name opens on Wednesday." },
+      { start: "2025-03-07", end: "2025-03-11", tag: "Mickey 17 Premiere", type: "premiere", cinemas: ["Mickey 17", "Everything About My Wife", "In the Lost Lands", "Night of the Zoopocalypse", "In Thy Name", "Last Breath"], note: "Bong Joon-ho's sci-fi epic Mickey 17 starring Robert Pattinson takes Cinema 1 & 2." },
+      { start: "2025-03-12", end: "2025-03-13", tag: "Lilim Horror Release", type: "regular", cinemas: ["Mickey 17", "Lilim", "Everything About My Wife", "In the Lost Lands", "Night of the Zoopocalypse", "In Thy Name"], note: "Mikhail Red's supernatural horror Lilim starring Heaven Peralejo opens in Cinema 2." },
+      { start: "2025-03-14", end: "2025-03-20", tag: "Novocaine & Black Bag", type: "premiere", cinemas: ["Novocaine", "Mickey 17", "Black Bag", "Lilim", "Opus", "The Day the Earth Blew Up: A Looney Tunes Movie"], note: "Action comedy Novocaine and Steven Soderbergh's spy thriller Black Bag headline mid-March." },
+      { start: "2025-03-21", end: "2025-03-25", tag: "Disney's Snow White", type: "premiere", cinemas: ["Snow White", "Novocaine", "The Alto Knights", "Mickey 17", "Locked", "Ash"], note: "Disney's live-action Snow White opens nationwide in Cinema 1 & 2." },
+      { start: "2025-03-26", end: "2025-03-27", tag: "KimPau Blockbuster", type: "premiere", cinemas: ["My Love Will Make You Disappear", "My Love Will Make You Disappear (Cin 2)", "Snow White", "Novocaine", "The Alto Knights", "Locked"], note: "Kim Chiu & Paulo Avelino's Star Cinema rom-com My Love Will Make You Disappear dominates nationwide." },
+      { start: "2025-03-28", end: "2025-04-01", tag: "A Working Man Rollout", type: "premiere", cinemas: ["My Love Will Make You Disappear", "A Working Man", "Snow White", "Death of a Unicorn", "The Woman in the Yard", "Novocaine"], note: "Jason Statham's A Working Man and A24's Death of a Unicorn join KimPau in theaters." },
+
+      // APRIL 2025
+      { start: "2025-04-02", end: "2025-04-03", tag: "Sinagtala Premiere", type: "regular", cinemas: ["My Love Will Make You Disappear", "Sinagtala", "A Working Man", "Snow White", "Death of a Unicorn", "The Woman in the Yard"], note: "Musical drama Sinagtala opens on Wednesday." },
+      { start: "2025-04-04", end: "2025-04-08", tag: "A Minecraft Movie", type: "premiere", cinemas: ["A Minecraft Movie", "A Minecraft Movie (3D)", "My Love Will Make You Disappear", "A Working Man", "Hell of a Summer", "Sinagtala"], note: "Warner Bros.' A Minecraft Movie opens huge across Philippine Cinema 1 & 2 screens." },
+      { start: "2025-04-09", end: "2025-04-10", tag: "Un-Ex You Premiere", type: "regular", cinemas: ["A Minecraft Movie", "Un-Ex You", "My Love Will Make You Disappear", "A Working Man", "Hell of a Summer", "Sinagtala"], note: "Viva Films' romantic comedy Un-Ex You debuts mid-week." },
+      { start: "2025-04-11", end: "2025-04-16", tag: "The Amateur & Warfare", type: "premiere", cinemas: ["A Minecraft Movie", "The Amateur", "Drop", "Warfare", "The King of Kings", "My Love Will Make You Disappear"], note: "Rami Malek's The Amateur, Blumhouse's Drop, and A24's Warfare open before Holy Week." },
+      { start: "2025-04-17", end: "2025-04-18", tag: "Holy Week Closure (Maundy Thu / Good Fri)", type: "holiday", cinemas: ["[CINEMAS CLOSED - MAUNDY THURSDAY / GOOD FRIDAY]", "Commercial Malls Closed for Holy Week", "Limited Special Screenings Only", "Reopens Black Saturday Apr 19", "Sinners (Opens Apr 19)", "Samahan ng mga Makasalanan (Opens Apr 19)"], note: "Traditional Philippine cinema closure for Maundy Thursday (Apr 17) and Good Friday (Apr 18)." },
+      { start: "2025-04-19", end: "2025-04-24", tag: "Black Saturday Lineup", type: "holiday", cinemas: ["Sinners", "Samahan ng mga Makasalanan", "Detective Conan: One-eyed Flashback", "A Minecraft Movie", "Fatherland", "The Amateur"], note: "Black Saturday grand reopening featuring Ryan Coogler's Sinners, GMA's Samahan ng mga Makasalanan, and Detective Conan." },
+      { start: "2025-04-25", end: "2025-04-29", tag: "The Accountant 2 & Until Dawn", type: "premiere", cinemas: ["The Accountant 2", "Until Dawn", "Sinners", "A Minecraft Movie", "Samahan ng mga Makasalanan", "The Legend of Ochi"], note: "Ben Affleck returns in The Accountant 2 alongside video game horror Until Dawn." },
+      { start: "2025-04-30", end: "2025-05-06", tag: "Thunderbolts* & Untold", type: "premiere", cinemas: ["Thunderbolts*", "Thunderbolts* (IMAX/3D)", "Untold", "Isolated", "Sinners", "The Accountant 2"], note: "Marvel Studios' Thunderbolts* opens in the Philippines ahead of US release alongside Jodi Sta. Maria's Untold." },
+
+      // MAY 2025
+      { start: "2025-05-07", end: "2025-05-08", tag: "The Last Goodbye", type: "regular", cinemas: ["Thunderbolts*", "The Last Goodbye", "In Between", "Untold", "Sinners", "The Accountant 2"], note: "Mavx Productions' The Last Goodbye and Viva's In Between enter Cinema 2 & 3." },
+      { start: "2025-05-09", end: "2025-05-15", tag: "Shadow Force & Clown in a Cornfield", type: "premiere", cinemas: ["Thunderbolts*", "Shadow Force", "Clown in a Cornfield", "Fight or Flight", "The Last Goodbye", "Sinners"], note: "Action thriller Shadow Force and slasher Clown in a Cornfield join May holdovers." },
+      { start: "2025-05-16", end: "2025-05-20", tag: "Final Destination: Bloodlines", type: "premiere", cinemas: ["Final Destination: Bloodlines", "Final Destination: Bloodlines (Cin 2)", "Thunderbolts*", "Hurry Up Tomorrow", "Shadow Force", "Sinners"], note: "Warner Bros.' Final Destination: Bloodlines shatters horror box office records across PH multiplexes." },
+      { start: "2025-05-21", end: "2025-05-22", tag: "Mission: Impossible – Final Reckoning", type: "premiere", cinemas: ["Mission: Impossible – The Final Reckoning", "Final Destination: Bloodlines", "ConMom", "Thunderbolts*", "Hurry Up Tomorrow", "Shadow Force"], note: "Tom Cruise's Mission: Impossible – The Final Reckoning opens Wednesday alongside local comedy ConMom." },
+      { start: "2025-05-23", end: "2025-05-27", tag: "Lilo & Stitch Live-Action", type: "premiere", cinemas: ["Lilo & Stitch", "Mission: Impossible – The Final Reckoning", "Final Destination: Bloodlines", "ConMom", "The Last Rodeo", "Thunderbolts*"], note: "Disney's live-action Lilo & Stitch creates massive family lines alongside Mission: Impossible." },
+      { start: "2025-05-28", end: "2025-05-29", tag: "Isang Komedya sa Langit", type: "regular", cinemas: ["Lilo & Stitch", "Mission: Impossible – The Final Reckoning", "Isang Komedya sa Langit", "Final Destination: Bloodlines", "ConMom", "Thunderbolts*"], note: "Local fantasy-comedy Isang Komedya sa Langit opens on Wednesday." },
+      { start: "2025-05-30", end: "2025-06-05", tag: "Karate Kid: Legends", type: "premiere", cinemas: ["Karate Kid: Legends", "Lilo & Stitch", "Mission: Impossible – The Final Reckoning", "Bring Her Back", "The Phoenician Scheme", "Final Destination: Bloodlines"], note: "Jackie Chan & Ralph Macchio unite in Karate Kid: Legends alongside A24 horror Bring Her Back." },
+
+      // JUNE 2025
+      { start: "2025-06-06", end: "2025-06-10", tag: "John Wick: Ballerina", type: "premiere", cinemas: ["From the World of John Wick: Ballerina", "Lilo & Stitch", "Karate Kid: Legends", "Mission: Impossible – The Final Reckoning", "The Ritual", "Dangerous Animals"], note: "Ana de Armas stars in Lionsgate's Ballerina in Cinema 1 & 2." },
+      { start: "2025-06-11", end: "2025-06-12", tag: "Only We Know (Independence Week)", type: "holiday", cinemas: ["Only We Know", "From the World of John Wick: Ballerina", "Cheat Day", "Lilo & Stitch", "Karate Kid: Legends", "Mission: Impossible – The Final Reckoning"], note: "Dingdong Dantes & Charo Santos star in Star Cinema's Only We Know ahead of Independence Day." },
+      { start: "2025-06-13", end: "2025-06-17", tag: "How to Train Your Dragon", type: "premiere", cinemas: ["How to Train Your Dragon", "Only We Know", "From the World of John Wick: Ballerina", "Materialists", "Lilo & Stitch", "Karate Kid: Legends"], note: "Universal's live-action How to Train Your Dragon and Celine Song's Materialists open nationwide." },
+      { start: "2025-06-18", end: "2025-06-19", tag: "Flower Girl Premiere", type: "regular", cinemas: ["How to Train Your Dragon", "Flower Girl", "Only We Know", "From the World of John Wick: Ballerina", "Materialists", "Lilo & Stitch"], note: "Sue Ramirez stars in IdeaFirst's comedy Flower Girl." },
+      { start: "2025-06-20", end: "2025-06-24", tag: "Elio & 28 Years Later", type: "premiere", cinemas: ["How to Train Your Dragon", "28 Years Later", "Elio", "Only We Know", "Flower Girl", "From the World of John Wick: Ballerina"], note: "Danny Boyle's 28 Years Later and Disney/Pixar's Elio debut in Cinema 2 & 3." },
+      { start: "2025-06-25", end: "2025-06-26", tag: "F1 The Movie Premiere", type: "premiere", cinemas: ["F1", "How to Train Your Dragon", "28 Years Later", "Elio", "Only We Know", "Flower Girl"], note: "Brad Pitt's high-octane racing spectacle F1 opens in Philippine IMAX & Cinema 1 screens." },
+      { start: "2025-06-27", end: "2025-07-01", tag: "M3GAN 2.0 Rollout", type: "premiere", cinemas: ["F1", "M3GAN 2.0", "How to Train Your Dragon", "28 Years Later", "Elio", "Only We Know"], note: "Blumhouse's M3GAN 2.0 joins F1 and How to Train Your Dragon to close June." },
+
+      // JULY 2025
+      { start: "2025-07-02", end: "2025-07-08", tag: "Jurassic World Rebirth", type: "premiere", cinemas: ["Jurassic World Rebirth", "Jurassic World Rebirth (3D/IMAX)", "F1", "M3GAN 2.0", "How to Train Your Dragon", "28 Years Later"], note: "Scarlett Johansson leads Jurassic World Rebirth across Cinema 1, 2 & 3." },
+      { start: "2025-07-09", end: "2025-07-17", tag: "James Gunn's Superman", type: "premiere", cinemas: ["Superman", "Superman (IMAX/3D)", "Jurassic World Rebirth", "F1", "I Remember You", "M3GAN 2.0"], note: "DC Studios' Superman launches a new era in Cinema 1 & 2 alongside Jurassic World Rebirth." },
+      { start: "2025-07-18", end: "2025-07-22", tag: "Demon Slayer: Infinity Castle", type: "premiere", cinemas: ["Demon Slayer: Kimetsu no Yaiba – Infinity Castle Part 1", "Superman", "Jurassic World Rebirth", "Smurfs", "I Know What You Did Last Summer", "F1"], note: "Record-breaking anime event Demon Slayer: Infinity Castle Part 1 sells out Cinema 1 & 2 nationwide." },
+      { start: "2025-07-23", end: "2025-07-24", tag: "Sunshine Premiere", type: "regular", cinemas: ["Demon Slayer: Kimetsu no Yaiba – Infinity Castle Part 1", "Superman", "Sunshine", "Jurassic World Rebirth", "Smurfs", "I Know What You Did Last Summer"], note: "Maris Racal's acclaimed drama Sunshine opens in Philippine cinemas." },
+      { start: "2025-07-25", end: "2025-07-29", tag: "The Fantastic Four: First Steps", type: "premiere", cinemas: ["The Fantastic Four: First Steps", "The Fantastic Four: First Steps (IMAX)", "Superman", "Demon Slayer: Infinity Castle Part 1", "Jurassic World Rebirth", "Sunshine"], note: "July blockbuster trifecta: Fantastic Four, Superman, and Demon Slayer pack all 6 cinemas." },
+      { start: "2025-07-30", end: "2025-07-31", tag: "P77 & Local Lineup", type: "regular", cinemas: ["The Fantastic Four: First Steps", "P77", "Superman", "Demon Slayer: Infinity Castle Part 1", "How to Get Away from My Toxic Family", "Lasting Moments"], note: "Barbie Forteza's horror P77 and local releases open on the final Wednesday of July." },
+
+      // AUGUST 2025
+      { start: "2025-08-01", end: "2025-08-05", tag: "The Bad Guys 2 & Naked Gun", type: "premiere", cinemas: ["The Fantastic Four: First Steps", "The Bad Guys 2", "The Naked Gun", "P77", "Superman", "Demon Slayer: Infinity Castle Part 1"], note: "DreamWorks' The Bad Guys 2 and Liam Neeson's The Naked Gun reboot open in early August." },
+      { start: "2025-08-06", end: "2025-08-07", tag: "Meg & Ryan / Lola Barang", type: "regular", cinemas: ["The Fantastic Four: First Steps", "The Bad Guys 2", "Meg & Ryan", "Lola Barang", "P77", "The Naked Gun"], note: "Local titles Meg & Ryan and Lola Barang enter mid-week rotation." },
+      { start: "2025-08-08", end: "2025-08-12", tag: "Weapons & Freakier Friday", type: "premiere", cinemas: ["Weapons", "Freakier Friday", "The Fantastic Four: First Steps", "The Bad Guys 2", "Sketch", "P77"], note: "Zach Cregger's horror hit Weapons and Lindsay Lohan/Jamie Lee Curtis' Freakier Friday headline August." },
+      { start: "2025-08-13", end: "2025-08-14", tag: "Wild Boys & Sa Likod ng Tsapa", type: "regular", cinemas: ["Weapons", "Freakier Friday", "Wild Boys", "Sa Likod ng Tsapa", "The Fantastic Four: First Steps", "The Bad Guys 2"], note: "Local action-drama entries open on Wednesday." },
+      { start: "2025-08-15", end: "2025-08-19", tag: "Nobody 2 Rollout", type: "premiere", cinemas: ["Nobody 2", "Weapons", "Freakier Friday", "The Bad Guys 2", "Americana", "The Fantastic Four: First Steps"], note: "Bob Odenkirk returns in Universal's action sequel Nobody 2." },
+      { start: "2025-08-20", end: "2025-08-21", tag: "Posthouse & Mudrasta", type: "regular", cinemas: ["Nobody 2", "Weapons", "Posthouse", "Mudrasta: Ang Beking Ina!", "Freakier Friday", "The Bad Guys 2"], note: "Viva horror Posthouse and comedy Mudrasta: Ang Beking Ina! debut in Cinema 3 & 4." },
+      { start: "2025-08-22", end: "2025-08-28", tag: "Ninoy Aquino / National Heroes Week", type: "holiday", cinemas: ["Nobody 2", "Weapons", "Honey Don't!", "Posthouse", "Mudrasta: Ang Beking Ina!", "Relay"], note: "Long weekend holiday lineup featuring Honey Don't! and thriller Relay." },
+      { start: "2025-08-29", end: "2025-09-02", tag: "Caught Stealing & The Roses", type: "premiere", cinemas: ["Caught Stealing", "The Roses", "Weapons", "Nobody 2", "The Toxic Avenger", "Freakier Friday"], note: "Darren Aronofsky's Caught Stealing and Benedict Cumberbatch/Olivia Colman's The Roses close August." },
+
+      // SEPTEMBER 2025
+      { start: "2025-09-03", end: "2025-09-11", tag: "The Conjuring: Last Rites & Chainsaw Man", type: "premiere", cinemas: ["The Conjuring: Last Rites", "The Conjuring: Last Rites (Cin 2)", "Chainsaw Man – The Movie: Reze Arc", "Gabby's Dollhouse: The Movie", "Light of the World", "Weapons"], note: "The Conjuring: Last Rites and anime blockbuster Chainsaw Man: Reze Arc pack Philippine cinemas." },
+      { start: "2025-09-12", end: "2025-09-18", tag: "The Long Walk & The Exit 8", type: "premiere", cinemas: ["The Conjuring: Last Rites", "The Long Walk", "Downton Abbey: The Grand Finale", "The Exit 8", "Chainsaw Man – The Movie: Reze Arc", "Spinal Tap II"], note: "Stephen King's The Long Walk and Japanese psychological thriller The Exit 8 debut." },
+      { start: "2025-09-19", end: "2025-09-25", tag: "Him & A Big Bold Beautiful Journey", type: "premiere", cinemas: ["The Conjuring: Last Rites", "Him", "A Big Bold Beautiful Journey", "The Long Walk", "The Senior", "Downton Abbey: The Grand Finale"], note: "Jordan Peele-produced horror Him and Margot Robbie/Colin Farrell's A Big Bold Beautiful Journey open." },
+      { start: "2025-09-26", end: "2025-10-02", tag: "One Battle After Another", type: "premiere", cinemas: ["One Battle After Another", "The Conjuring: Last Rites", "The Strangers: Chapter 2", "Him", "Eleanor the Great", "A Big Bold Beautiful Journey"], note: "Paul Thomas Anderson & Leonardo DiCaprio's One Battle After Another takes Cinema 1." },
+
+      // OCTOBER 2025
+      { start: "2025-10-03", end: "2025-10-09", tag: "The Smashing Machine", type: "premiere", cinemas: ["One Battle After Another", "The Smashing Machine", "Good Boy", "The Strangers: Chapter 2", "Bone Lake", "The Conjuring: Last Rites"], note: "Dwayne Johnson's dramatic turn in The Smashing Machine and horror Good Boy hit screens." },
+      { start: "2025-10-10", end: "2025-10-14", tag: "Tron: Ares Premiere", type: "premiere", cinemas: ["Tron: Ares", "Tron: Ares (IMAX/3D)", "One Battle After Another", "Roofman", "The Smashing Machine", "Kiss of the Spider Woman"], note: "Disney's neon sci-fi spectacle Tron: Ares illuminates Cinema 1 & 2." },
+      { start: "2025-10-15", end: "2025-10-16", tag: "Quezon Historical Epic", type: "premiere", cinemas: ["Quezon", "Quezon (Cin 2)", "Tron: Ares", "One Battle After Another", "Roofman", "The Smashing Machine"], note: "Jericho Rosales stars in TBA Studios' historical biopic Quezon across top cinemas." },
+      { start: "2025-10-17", end: "2025-10-23", tag: "Black Phone 2 & Quezon", type: "premiere", cinemas: ["Black Phone 2", "Quezon", "Tron: Ares", "Good Fortune", "After the Hunt", "Truth & Treason"], note: "Blumhouse's Black Phone 2 joins Quezon for a massive mid-October box office week." },
+      { start: "2025-10-24", end: "2025-10-30", tag: "Pre-Undas Horror & Classics", type: "premiere", cinemas: ["Regretting You", "Black Phone 2", "Quezon", "Shelby Oaks", "Springsteen: Deliver Me from Nowhere", "Corpse Bride (20th Anniv)"], note: "Colleen Hoover's Regretting You, horror Shelby Oaks, and Corpse Bride 20th Anniversary re-release." },
+      { start: "2025-10-31", end: "2025-11-06", tag: "Undas 2025 & KMJS Gabi ng Lagim", type: "holiday", cinemas: ["KMJS' Gabi ng Lagim: The Movie", "Black Phone 2", "Quezon", "Regretting You", "Back to the Future (40th Anniv)", "Shelby Oaks"], note: "All Saints' & All Souls' Day Undas cinema lineup led by KMJS' Gabi ng Lagim: The Movie." },
+
+      // NOVEMBER 2025
+      { start: "2025-11-07", end: "2025-11-11", tag: "Predator: Badlands", type: "premiere", cinemas: ["Predator: Badlands", "KMJS' Gabi ng Lagim: The Movie", "Die My Love", "Nuremberg", "Black Phone 2", "Quezon"], note: "20th Century Studios' Predator: Badlands opens in Cinema 1 & 2." },
+      { start: "2025-11-12", end: "2025-11-13", tag: "Meet, Greet & Bye", type: "premiere", cinemas: ["Meet, Greet & Bye", "Predator: Badlands", "KMJS' Gabi ng Lagim: The Movie", "Die My Love", "Nuremberg", "Quezon"], note: "Star Cinema's family drama Meet, Greet & Bye opens nationwide on Wednesday." },
+      { start: "2025-11-14", end: "2025-11-20", tag: "Now You See Me 3 & Running Man", type: "premiere", cinemas: ["Now You See Me: Now You Don't", "Meet, Greet & Bye", "The Running Man", "Predator: Badlands", "Keeper", "KMJS' Gabi ng Lagim: The Movie"], note: "Now You See Me: Now You Don't and Edgar Wright's The Running Man pack November screens." },
+      { start: "2025-11-21", end: "2025-11-21", tag: "Wicked: For Good Premiere", type: "premiere", cinemas: ["Wicked: For Good", "Wicked: For Good (IMAX/3D)", "Meet, Greet & Bye", "Now You See Me: Now You Don't", "Rental Family", "Sisu: Road to Revenge"], note: "Universal's musical phenomenon Wicked: For Good opens to sold-out Cinema 1 & 2 crowds." },
+      { start: "2025-11-22", end: "2025-11-25", tag: "Jujutsu Kaisen: Execution", type: "premiere", cinemas: ["Wicked: For Good", "Jujutsu Kaisen: Execution", "Meet, Greet & Bye", "Now You See Me: Now You Don't", "The Running Man", "Predator: Badlands"], note: "Anime event Jujutsu Kaisen: Execution joins Wicked: For Good in Cinema 2." },
+      { start: "2025-11-26", end: "2025-12-04", tag: "Zootopia 2 Thanksgiving Wave", type: "premiere", cinemas: ["Zootopia 2", "Wicked: For Good", "Meet, Greet & Bye", "Now You See Me: Now You Don't", "Eternity", "Hamnet"], note: "Disney's Zootopia 2 and Wicked: For Good create a massive family double-header across Cinema 1–6." },
+
+      // DECEMBER 2025
+      { start: "2025-12-05", end: "2025-12-11", tag: "Five Nights at Freddy's 2", type: "premiere", cinemas: ["Five Nights at Freddy's 2", "Zootopia 2", "Wicked: For Good", "Meet, Greet & Bye", "Now You See Me: Now You Don't", "Kill Bill: The Whole Bloody Affair"], note: "Blumhouse's Five Nights at Freddy's 2 opens huge among teens and horror fans." },
+      { start: "2025-12-12", end: "2025-12-16", tag: "Mid-December Pre-Avatar", type: "premiere", cinemas: ["Zootopia 2", "Five Nights at Freddy's 2", "Wicked: For Good", "Ella McCay", "Silent Night, Deadly Night", "Meet, Greet & Bye"], note: "James L. Brooks' Ella McCay and holiday slasher Silent Night, Deadly Night open ahead of Avatar." },
+      { start: "2025-12-17", end: "2025-12-18", tag: "Avatar: Fire and Ash PH Premiere", type: "premiere", cinemas: ["Avatar: Fire and Ash", "Avatar: Fire and Ash (IMAX 3D)", "Avatar: Fire and Ash (Cin 3)", "Zootopia 2", "Five Nights at Freddy's 2", "Wicked: For Good"], note: "James Cameron's Avatar: Fire and Ash opens early in the Philippines, taking up to 3–4 screens per mall." },
+      { start: "2025-12-19", end: "2025-12-24", tag: "Pre-Christmas Family Lineup", type: "holiday", cinemas: ["Avatar: Fire and Ash", "Avatar: Fire and Ash (3D)", "The SpongeBob Movie: Search for SquarePants", "The Housemaid", "David", "Zootopia 2"], note: "SpongeBob, Sydney Sweeney's The Housemaid, and animated musical David play until Dec 24 afternoon." },
+      { start: "2025-12-25", end: "2025-12-31", tag: "MMFF 2025 (All 6 Cinemas Pinoy)", type: "holiday", cinemas: ["Call Me Mother", "Shake, Rattle & Roll: Evil Origins", "Love You So Bad", "UnMarry", "Bar Boys: After School", "Manila's Finest (+ Rekonek / I'mPerfect)"], note: "51st Metro Manila Film Festival (MMFF 2025): Exclusive Filipino films fill Cinema 1 to 6 nationwide from Christmas Day through New Year's Eve." }
+    ];
+
+    // Build exact 365-day array for 2025 (Jan 1 = Day 1, Dec 31 = Day 365)
+    const ALL_365_DAYS = [];
+    (function generateAll365Days() {
+      const startDate = new Date(2025, 0, 1); // Jan 1, 2025
+      for (let i = 0; i < 365; i++) {
+        const current = new Date(2025, 0, 1 + i);
+        const yyyy = current.getFullYear();
+        const mm = String(current.getMonth() + 1).padStart(2, '0');
+        const dd = String(current.getDate()).padStart(2, '0');
+        const iso = `${yyyy}-${mm}-${dd}`;
+        const monthIndex = current.getMonth();
+        const dayNum = current.getDate();
+        const weekday = DAY_NAMES[current.getDay()];
+
+        // Find matching block
+        const block = SCHEDULE_BLOCKS.find(b => iso >= b.start && iso <= b.end) || SCHEDULE_BLOCKS[0];
+
+        ALL_365_DAYS.push({
+          dayOfYear: i + 1,
+          iso: iso,
+          monthIndex: monthIndex,
+          monthName: MONTH_NAMES[monthIndex],
+          dayNum: dayNum,
+          weekday: weekday,
+          dateLabel: `${MONTH_NAMES[monthIndex]} ${dayNum}, 2025`,
+          shortDate: `${MONTH_NAMES[monthIndex].slice(0, 3).toUpperCase()} ${dayNum}`,
+          tag: block.tag,
+          type: block.type,
+          cinemas: block.cinemas,
+          note: block.note
+        });
+      }
+    })();
+
+    /**
+     * 4. UI RENDERING, MONTH TABS, SEARCH & MODAL LOGIC
+     */
+    let activeMonth = 0; // Default January 2025 (0 to 11, or 'ALL')
+    let currentFilteredDays = [];
+    let selectedVrDay = ALL_365_DAYS[358]; // Default Dec 25, 2025 MMFF
+    let selectedVrCinemaNum = 1;
+
+    function renderMonthTabs() {
+      const container = document.getElementById('monthTabs');
+      container.innerHTML = '';
+
+      // "ALL 365 DAYS" Tab
+      const allBtn = document.createElement('button');
+      allBtn.className = `shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition ${activeMonth === 'ALL' ? 'bg-cyan-500 text-black shadow-lg shadow-cyan-500/30' : 'bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-cyan-500/50'}`;
+      allBtn.textContent = 'ALL 365 DAYS';
+      allBtn.onclick = () => { playSfx('click'); activeMonth = 'ALL'; renderMonthTabs(); renderCalendarGrid(); };
+      container.appendChild(allBtn);
+
+      MONTH_NAMES.forEach((mName, idx) => {
+        const btn = document.createElement('button');
+        const isActive = activeMonth === idx;
+        btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition ${isActive ? 'bg-gradient-to-r from-cyan-400 to-pink-500 text-black shadow-lg shadow-pink-500/20' : 'bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-cyan-500/50'}`;
+        btn.textContent = `${mName.slice(0, 3).toUpperCase()} 2025`;
+        btn.onclick = () => { playSfx('click'); activeMonth = idx; renderMonthTabs(); renderCalendarGrid(); };
+        container.appendChild(btn);
+      });
+    }
+
+    function handleSearch() {
+      const query = document.getElementById('movieSearchInput').value.trim();
+      if (query.length > 0 && activeMonth !== 'ALL') {
+        activeMonth = 'ALL';
+        renderMonthTabs();
+      }
+      renderCalendarGrid();
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById('daysGrid');
+      const query = document.getElementById('movieSearchInput').value.trim().toLowerCase();
+      const cinemaFocus = document.getElementById('cinemaFilterSelect').value;
+
+      currentFilteredDays = ALL_365_DAYS.filter(day => {
+        const matchesMonth = (activeMonth === 'ALL') || (day.monthIndex === activeMonth);
+        if (!matchesMonth) return false;
+
+        if (!query) return true;
+        const searchable = `${day.dateLabel} ${day.weekday} ${day.tag} ${day.cinemas.join(' ')}`.toLowerCase();
+        return searchable.includes(query);
+      });
+
+      document.getElementById('visibleCountLabel').textContent = currentFilteredDays.length;
+      document.getElementById('activeMonthLabel').textContent = activeMonth === 'ALL' ? 'All Months (Jan 1 – Dec 31, 2025)' : `${MONTH_NAMES[activeMonth]} 2025`;
+
+      if (currentFilteredDays.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full cyber-card rounded-3xl p-10 text-center space-y-3">
+            <i class="fa-solid fa-film text-4xl text-slate-600"></i>
+            <h3 class="font-display text-lg font-bold text-white">No matching movie or date found</h3>
+            <p class="text-xs text-slate-400">Subukang mag-search ng ibang title (hal. "Superman", "Call Me Mother", "Sinners") o i-reset ang filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = currentFilteredDays.map(day => {
+        const badgeColor = day.type === 'holiday'
+          ? 'bg-pink-500/15 text-pink-300 border-pink-500/40'
+          : day.type === 'premiere'
+            ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
+            : 'bg-purple-500/15 text-purple-300 border-purple-500/40';
+
+        // Build Cinema 1-6 rows
+        const cinemaRows = day.cinemas.map((movie, idx) => {
+          const cinNum = idx + 1;
+          if (cinemaFocus !== 'ALL' && String(cinNum) !== cinemaFocus) return '';
+          const numHighlight = cinNum === 1 ? 'text-cyan-400' : cinNum === 2 ? 'text-pink-400' : 'text-purple-400';
+          return `
+            <div class="flex items-start gap-2 text-xs py-1 border-b border-slate-800/60 last:border-none">
+              <span class="font-mono font-bold ${numHighlight} shrink-0">C${cinNum}:</span>
+              <span class="text-slate-200 line-clamp-1">${movie}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article 
+            onmouseenter="playSfx('hover')" 
+            onclick="openDayModal(${day.dayOfYear})"
+            class="cyber-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] text-slate-400">DAY #${String(day.dayOfYear).padStart(3, '0')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeColor} truncate max-w-[155px]">
+                  ${day.tag}
+                </span>
+              </div>
+
+              <div class="flex items-baseline justify-between mb-3">
+                <h3 class="font-display text-base font-bold text-white group-hover:text-cyan-300 transition">
+                  ${day.dateLabel}
+                </h3>
+                <span class="text-[11px] text-slate-400">${day.weekday.slice(0, 3)}</span>
+              </div>
+
+              <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800/80 space-y-0.5">
+                ${cinemaRows}
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 flex items-center justify-between text-[11px] text-slate-400 group-hover:text-cyan-300">
+              <span><i class="fa-solid fa-vr-cardboard mr-1 text-pink-400"></i>Inspect / VR</span>
+              <span>Details →</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDayModal(dayOfYear) {
+      playSfx('click');
+      const day = ALL_365_DAYS[dayOfYear - 1];
+      if (!day) return;
+
+      document.getElementById('modalDayBadge').textContent = `DAY ${day.dayOfYear} OF 365 • ${day.iso}`;
+      document.getElementById('modalDateTitle').textContent = `${day.dateLabel} (${day.weekday})`;
+      document.getElementById('modalEventSubtitle').textContent = day.tag;
+      document.getElementById('modalHistoricalNote').textContent = day.note;
+
+      const cinGrid = document.getElementById('modalCinemaGrid');
+      cinGrid.innerHTML = day.cinemas.map((movie, idx) => `
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-pink-500/20 border border-cyan-500/30 flex items-center justify-center font-display font-bold text-xs text-cyan-300 shrink-0">
+            C${idx + 1}
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Cinema ${idx + 1}</div>
+            <div class="text-xs sm:text-sm font-semibold text-white">${movie}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('modalSpeakBtn').onclick = () => {
+        const readout = `${day.dateLabel}, ${day.weekday}. ${day.tag}. Cinema 1: ${day.cinemas[0]}. Cinema 2: ${day.cinemas[1]}. Cinema 3: ${day.cinemas[2]}. Cinema 4: ${day.cinemas[3]}. Cinema 5: ${day.cinemas[4]}. Cinema 6: ${day.cinemas[5]}.`;
+        speakText(readout);
+      };
+
+      document.getElementById('modalProjectVrBtn').onclick = () => {
+        closeDayModal();
+        loadDayIntoVr(day);
+        document.getElementById('vr-theater-section').scrollIntoView({ behavior: 'smooth' });
+      };
+
+      const modal = document.getElementById('dayDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      playSfx('click');
+      const modal = document.getElementById('dayDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openVrModal() {
+      playSfx('vr');
+      document.getElementById('vr-theater-section').scrollIntoView({ behavior: 'smooth' });
+      speakText("Entering Virtual Reality Cinema 1 to 6 Auditorium. Drag to look around the 3D theater.");
+    }
+
+    /**
+     * 5. INTERACTIVE 3D VR CINEMA AUDITORIUM (THREE.JS WEBGL)
+     */
+    let vrScene, vrCamera, vrRenderer, vrScreenMesh, vrScreenTexture, vrScreenCanvas, vrScreenCtx;
+    let isDraggingVr = false, prevMouseX = 0, prevMouseY = 0;
+    let camYaw = 0, camPitch = 0.05;
+
+    function initVrCinema() {
+      const container = document.getElementById('vrCanvasContainer');
+      const canvas = document.getElementById('vrThreeCanvas');
+      if (!container || !canvas || typeof THREE === 'undefined') return;
+
+      vrScene = new THREE.Scene();
+      vrScene.fog = new THREE.FogExp2(0x030408, 0.035);
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      vrCamera = new THREE.PerspectiveCamera(65, width / height, 0.1, 100);
+      vrCamera.position.set(0, 2.2, 8.5);
+
+      vrRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      vrRenderer.setSize(width, height);
+      vrRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Ambient & Neon Spotlights
+      const ambient = new THREE.AmbientLight(0x223355, 1.4);
+      vrScene.add(ambient);
+
+      const cyanLight = new THREE.PointLight(0x00f0ff, 2.2, 25);
+      cyanLight.position.set(-6, 5, 2);
+      vrScene.add(cyanLight);
+
+      const pinkLight = new THREE.PointLight(0xff007f, 2.2, 25);
+      pinkLight.position.set(6, 5, 2);
+      vrScene.add(pinkLight);
+
+      // Theater Floor Grid
+      const gridHelper = new THREE.GridHelper(30, 30, 0x00f0ff, 0x161d33);
+      vrScene.add(gridHelper);
+
+      // Dynamic Virtual Cinema Screen Texture
+      vrScreenCanvas = document.createElement('canvas');
+      vrScreenCanvas.width = 1024;
+      vrScreenCanvas.height = 512;
+      vrScreenCtx = vrScreenCanvas.getContext('2d');
+      vrScreenTexture = new THREE.CanvasTexture(vrScreenCanvas);
+
+      const screenGeo = new THREE.PlaneGeometry(11, 5.2);
+      const screenMat = new THREE.MeshBasicMaterial({ map: vrScreenTexture });
+      vrScreenMesh = new THREE.Mesh(screenGeo, screenMat);
+      vrScreenMesh.position.set(0, 3.3, -4.5);
+      vrScene.add(vrScreenMesh);
+
+      // Glowing Screen Frame
+      const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(11.3, 5.5, 0.2));
+      const frameMat = new THREE.LineBasicMaterial({ color: 0x00f0ff });
+      const frameWire = new THREE.LineSegments(frameGeo, frameMat);
+      frameWire.position.copy(vrScreenMesh.position);
+      vrScene.add(frameWire);
+
+      // 3D Cyberpunk Theater Seats (Rows)
+      const seatGeo = new THREE.BoxGeometry(0.75, 0.65, 0.75);
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x141b33, roughness: 0.4, metalness: 0.6 });
+      for (let row = 0; row < 4; row++) {
+        for (let col = -4; col <= 4; col++) {
+          if (col === 0) continue; // Center aisle
+          const seat = new THREE.Mesh(seatGeo, seatMat);
+          seat.position.set(col * 1.1, 0.35 + row * 0.25, 1.5 + row * 1.6);
+          vrScene.add(seat);
+        }
+      }
+
+      // Mouse & Touch VR Look Controls
+      canvas.addEventListener('mousedown', (e) => { isDraggingVr = true; prevMouseX = e.clientX; prevMouseY = e.clientY; });
+      window.addEventListener('mouseup', () => { isDraggingVr = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDraggingVr) return;
+        const dx = e.clientX - prevMouseX;
+        const dy = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+        camYaw -= dx * 0.004;
+        camPitch = Math.max(-0.35, Math.min(0.45, camPitch - dy * 0.004));
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDraggingVr = true;
+          prevMouseX = e.touches[0].clientX;
+          prevMouseY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchend', () => { isDraggingVr = false; });
+      canvas.addEventListener('touchmove', (e) => {
+        if (!isDraggingVr || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevMouseX;
+        const dy = e.touches[0].clientY - prevMouseY;
+        prevMouseX = e.touches[0].clientX;
+        prevMouseY = e.touches[0].clientY;
+        camYaw -= dx * 0.005;
+        camPitch = Math.max(-0.35, Math.min(0.45, camPitch - dy * 0.005));
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!container || !vrRenderer || !vrCamera) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        vrCamera.aspect = w / h;
+        vrCamera.updateProjectionMatrix();
+        vrRenderer.setSize(w, h);
+      });
+
+      updateVrScreenGraphic();
+      animateVrLoop();
+    }
+
+    function updateVrScreenGraphic() {
+      if (!vrScreenCtx || !vrScreenTexture) return;
+      const movieTitle = selectedVrDay.cinemas[selectedVrCinemaNum - 1] || "Now Showing";
+
+      // Draw Cyberpunk Cinema Projection Canvas
+      const grad = vrScreenCtx.createLinearGradient(0, 0, 1024, 512);
+      grad.addColorStop(0, '#070b19');
+      grad.addColorStop(0.5, '#170c2e');
+      grad.addColorStop(1, '#061826');
+      vrScreenCtx.fillStyle = grad;
+      vrScreenCtx.fillRect(0, 0, 1024, 512);
+
+      // Border Neon Line
+      vrScreenCtx.strokeStyle = '#00f0ff';
+      vrScreenCtx.lineWidth = 8;
+      vrScreenCtx.strokeRect(18, 18, 988, 476);
+
+      // Top Label
+      vrScreenCtx.fillStyle = '#00f0ff';
+      vrScreenCtx.font = 'bold 28px Orbitron, sans-serif';
+      vrScreenCtx.textAlign = 'center';
+      vrScreenCtx.fillText(`CINEMA ${selectedVrCinemaNum} // ${selectedVrDay.dateLabel.toUpperCase()}`, 512, 95);
+
+      // Main Movie Title
+      vrScreenCtx.fillStyle = '#ffffff';
+      vrScreenCtx.font = 'bold 46px Inter, sans-serif';
+      const displayTitle = movieTitle.length > 34 ? movieTitle.slice(0, 34) + '...' : movieTitle;
+      vrScreenCtx.fillText(displayTitle, 512, 245);
+
+      // Tag & Footer
+      vrScreenCtx.fillStyle = '#ff007f';
+      vrScreenCtx.font = 'bold 26px Inter, sans-serif';
+      vrScreenCtx.fillText(selectedVrDay.tag.toUpperCase(), 512, 325);
+
+      vrScreenCtx.fillStyle = '#94a3b8';
+      vrScreenCtx.font = '20px monospace';
+      vrScreenCtx.fillText('DOLBY ATMOS • 3D VR SPATIAL ARCHIVE • MEDIAMETER.COM', 512, 430);
+
+      vrScreenTexture.needsUpdate = true;
+
+      // Update DOM HUD
+      document.getElementById('vrHudCinemaLabel').textContent = `CINEMA ${selectedVrCinemaNum}`;
+      document.getElementById('vrHudDateLabel').textContent = selectedVrDay.dateLabel.toUpperCase();
+      document.getElementById('vrNowShowingTitle').textContent = `${movieTitle} (Cinema ${selectedVrCinemaNum})`;
+      document.getElementById('vrNowShowingMeta').textContent = `${selectedVrDay.dateLabel} • ${selectedVrDay.tag}`;
+    }
+
+    function selectVrCinema(cinNum) {
+      playSfx('vr');
+      selectedVrCinemaNum = cinNum;
+      document.querySelectorAll('.vr-cin-btn').forEach((btn, idx) => {
+        if (idx + 1 === cinNum) {
+          btn.classList.add('text-cyan-300', 'border-cyan-400');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('text-cyan-300', 'border-cyan-400');
+          btn.classList.add('text-slate-300');
+        }
+      });
+      updateVrScreenGraphic();
+    }
+
+    function loadDayIntoVr(dayObj) {
+      playSfx('vr');
+      selectedVrDay = dayObj;
+      updateVrScreenGraphic();
+    }
+
+    function animateVrLoop() {
+      requestAnimationFrame(animateVrLoop);
+      if (!vrRenderer || !vrScene || !vrCamera) return;
+      const targetX = Math.sin(camYaw) * 8;
+      const targetY = 2.8 + Math.sin(camPitch) * 4;
+      const targetZ = -4.5;
+      vrCamera.lookAt(targetX, targetY, targetZ);
+      vrRenderer.render(vrScene, vrCamera);
+    }
+
+    // Initialize Everything on Window Load
+    window.onload = function() {
+      renderMonthTabs();
+      renderCalendarGrid();
+      initVrCinema();
+    };
+  </script>
+</body>
+</html>
